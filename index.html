@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>আমার হিসাব - Expense Tracker</title>
+    <style>
+        /* CSS: অ্যাপের ডিজাইন */
+        @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;600&display=swap');
+
+        :root {
+            --box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #f7f7f7;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            font-family: 'Hind Siliguri', sans-serif; /* বাংলা ফন্ট */
+        }
+
+        .container {
+            margin: 30px auto;
+            width: 350px; /* মোবাইলের জন্য সাইজ */
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: var(--box-shadow);
+        }
+
+        h1, h2, h3, h4 {
+            margin: 0;
+            padding: 0;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .balance-container {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .balance-amount {
+            font-size: 32px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .inc-exp-container {
+            background-color: #fff;
+            box-shadow: var(--box-shadow);
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+            border-radius: 5px;
+            border: 1px solid #eee;
+        }
+
+        .inc-exp-container > div {
+            flex: 1;
+            text-align: center;
+        }
+
+        .inc-exp-container > div:first-of-type {
+            border-right: 1px solid #dedede;
+        }
+
+        .money {
+            font-size: 20px;
+            letter-spacing: 1px;
+            margin: 5px 0;
+        }
+
+        .money.plus {
+            color: #2ecc71; /* সবুজ রঙ */
+        }
+
+        .money.minus {
+            color: #c0392b; /* লাল রঙ */
+        }
+
+        h3 {
+            border-bottom: 1px solid #bbb;
+            padding-bottom: 10px;
+            margin: 40px 0 10px;
+        }
+
+        .list {
+            list-style-type: none;
+            padding: 0;
+            margin-bottom: 40px;
+        }
+
+        .list li {
+            background-color: #fff;
+            box-shadow: var(--box-shadow);
+            color: #333;
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+
+        .list li.plus {
+            border-right: 5px solid #2ecc71;
+        }
+
+        .list li.minus {
+            border-right: 5px solid #c0392b;
+        }
+
+        .delete-btn {
+            cursor: pointer;
+            background-color: #e74c3c;
+            border: 0;
+            color: #fff;
+            font-size: 20px;
+            line-height: 20px;
+            padding: 2px 5px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            position: absolute;
+            top: 50%;
+            left: 0;
+            transform: translate(-100%, -50%);
+        }
+
+        .list li:hover .delete-btn {
+            opacity: 1;
+        }
+
+        label {
+            display: inline-block;
+            margin: 10px 0;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            border: 1px solid #dedede;
+            border-radius: 2px;
+            display: block;
+            font-size: 16px;
+            padding: 10px;
+            width: 100%;
+        }
+
+        .btn {
+            cursor: pointer;
+            background-color: #9c88ff;
+            box-shadow: var(--box-shadow);
+            color: #fff;
+            border: 0;
+            display: block;
+            font-size: 16px;
+            margin: 10px 0 30px;
+            padding: 10px;
+            width: 100%;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        
+        .small-text {
+            font-size: 12px;
+            color: #777;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>দৈনিক হিসাব</h2>
+
+        <div class="balance-container">
+            <h4>বর্তমান ব্যালেন্স</h4>
+            <div id="balance" class="balance-amount">৳0.00</div>
+        </div>
+
+        <div class="inc-exp-container">
+            <div>
+                <h4>মোট আয়</h4>
+                <p id="money-plus" class="money plus">+৳0.00</p>
+            </div>
+            <div>
+                <h4>মোট ব্যয়</h4>
+                <p id="money-minus" class="money minus">-৳0.00</p>
+            </div>
+        </div>
+
+        <h3>লেনদেনের ইতিহাস</h3>
+        <ul id="list" class="list">
+            </ul>
+
+        <h3>নতুন লেনদেন যোগ করুন</h3>
+        <form id="form">
+            <div class="form-control">
+                <label for="text">বিবরণ</label>
+                <input type="text" id="text" placeholder="কিসের খরচ/আয়? (যেমন: বেতন, বাজার)" />
+            </div>
+            <div class="form-control">
+                <label for="amount">পরিমাণ <br> <span class="small-text">(খরচ হলে আগে বিয়োগ (-) চিহ্ন দিন, যেমন: -500)</span></label>
+                <input type="number" id="amount" placeholder="টাকার পরিমাণ লিখুন..." />
+            </div>
+            <button class="btn">যুক্ত করুন</button>
+        </form>
+    </div>
+
+    <script>
+        // JS: অ্যাপের লজিক বা ফাংশনালিটি
+
+        const balance = document.getElementById('balance');
+        const money_plus = document.getElementById('money-plus');
+        const money_minus = document.getElementById('money-minus');
+        const list = document.getElementById('list');
+        const form = document.getElementById('form');
+        const text = document.getElementById('text');
+        const amount = document.getElementById('amount');
+
+        // লোকাল স্টোরেজ থেকে ডাটা আনা (যাতে পেজ রিলোড দিলে ডাটা না হারায়)
+        const localStorageTransactions = JSON.parse(localStorage.getItem('transactions'));
+
+        let transactions = localStorage.getItem('transactions') !== null ? localStorageTransactions : [];
+
+        // ১. নতুন লেনদেন যোগ করা
+        function addTransaction(e) {
+            e.preventDefault();
+
+            if (text.value.trim() === '' || amount.value.trim() === '') {
+                alert('দয়া করে বিবরণ এবং টাকার পরিমাণ লিখুন');
+            } else {
+                const transaction = {
+                    id: generateID(),
+                    text: text.value,
+                    amount: +amount.value // স্ট্রিং থেকে নাম্বারে কনভার্ট
+                };
+
+                transactions.push(transaction);
+
+                addTransactionDOM(transaction);
+                updateValues();
+                updateLocalStorage();
+
+                text.value = '';
+                amount.value = '';
+            }
+        }
+
+        // ২. র্যান্ডম আইডি তৈরি করা
+        function generateID() {
+            return Math.floor(Math.random() * 100000000);
+        }
+
+        // ৩. হিস্ট্রি লিস্টে লেনদেন দেখানো
+        function addTransactionDOM(transaction) {
+            // আয় নাকি ব্যয় তা চেক করা
+            const sign = transaction.amount < 0 ? '-' : '+';
+            const item = document.createElement('li');
+
+            // ক্লাসের নাম দেওয়া (CSS এর জন্য)
+            item.classList.add(transaction.amount < 0 ? 'minus' : 'plus');
+
+            item.innerHTML = `
+                ${transaction.text} <span>${sign}৳${Math.abs(transaction.amount)}</span> <button class="delete-btn" onclick="removeTransaction(${transaction.id})">x</button>
+            `;
+
+            list.appendChild(item);
+        }
+
+        // ৪. ব্যালেন্স, আয় এবং ব্যয় আপডেট করা
+        function updateValues() {
+            const amounts = transactions.map(transaction => transaction.amount);
+
+            const total = amounts.reduce((acc, item) => (acc += item), 0).toFixed(2);
+
+            const income = amounts
+                .filter(item => item > 0)
+                .reduce((acc, item) => (acc += item), 0)
+                .toFixed(2);
+
+            const expense = (
+                amounts.filter(item => item < 0).reduce((acc, item) => (acc += item), 0) * -1
+            ).toFixed(2);
+
+            balance.innerText = `৳${total}`;
+            money_plus.innerText = `+৳${income}`;
+            money_minus.innerText = `-৳${expense}`;
+        }
+
+        // ৫. লেনদেন ডিলেট করা
+        function removeTransaction(id) {
+            transactions = transactions.filter(transaction => transaction.id !== id);
+            updateLocalStorage();
+            init();
+        }
+
+        // ৬. লোকাল স্টোরেজে ডাটা সেভ করা
+        function updateLocalStorage() {
+            localStorage.setItem('transactions', JSON.stringify(transactions));
+        }
+
+        // ৭. অ্যাপ চালু করা (Initial Function)
+        function init() {
+            list.innerHTML = '';
+            transactions.forEach(addTransactionDOM);
+            updateValues();
+        }
+
+        init();
+
+        form.addEventListener('submit', addTransaction);
+    </script>
+</body>
+</html>
